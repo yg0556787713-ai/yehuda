@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.google.com https://*.googleusercontent.com; connect-src 'self' https://script.google.com https://*.googleusercontent.com https://*.google.com; base-uri 'self'; form-action 'self'">
+<meta name="robots" content="noindex">
+<title>ניהול</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1E6C9;--ink:#2B1D10;--dim:#6B5A43;--line:rgba(110,78,20,.35);--gold:#7A5A14;--card:rgba(255,255,255,.6);--gg:linear-gradient(120deg,#5C400C 0%,#96701F 45%,#6B4E12 60%,#4F360A 100%);--red:#A3281C}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:'Frank Ruhl Libre',Georgia,serif;font-size:18px;line-height:1.6;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(180deg,rgba(255,255,255,.25),rgba(120,85,30,.10));background-repeat:no-repeat;padding-bottom:90px}
+h2{font-size:1.5rem;margin:0 0 10px;font-weight:500}
+.gold{background:var(--gg);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;padding:.05em .06em .22em}
+a{color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(241,230,201,.94);position:sticky;top:0;z-index:20}
+.top b{font-size:1.3rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;max-width:1000px;margin:0 auto}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 16px;font:500 1rem 'Frank Ruhl Libre',serif;cursor:pointer}
+.tabs button.on{background:var(--gg);color:#F1E6C9;border-color:transparent}
+@media(max-width:700px){.tabs{position:fixed;bottom:0;inset-inline:0;z-index:30;background:rgba(241,230,201,.97);border-top:1px solid var(--line);padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
+main{max-width:1000px;margin:0 auto;padding:12px 16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.kpi b{display:block;font-size:1.7rem;font-weight:500;line-height:1.2}
+.kpi span{color:var(--dim);font-size:.95rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+label{display:block;color:var(--gold);margin:10px 0 2px}
+input,select,textarea{width:100%;font:1rem 'Frank Ruhl Libre',serif;color:var(--ink);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+input[type=checkbox]{width:auto}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{border:0;cursor:pointer;font:500 1rem 'Frank Ruhl Libre',serif;color:#F1E6C9;background:var(--gg);padding:4px 20px;border-radius:99px;min-height:40px}
+.btn:disabled{filter:grayscale(.8)}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.btn.del{background:transparent;color:var(--red);border:1px solid var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.row .grow,.grow{flex:1;min-width:0}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-child{border-top:0}
+.head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.head b{font-size:1.2rem;font-weight:500}
+.meta{color:var(--dim);font-size:.98rem}
+.badge{border-radius:99px;padding:0 12px;font-size:.9rem}
+.s-חדשה{background:#e4eefc;color:#1a4fa0}.s-בוצעה{background:#dff3e4;color:#17692e}.s-בוטלה{background:#f6dcd8;color:var(--red)}
+.items{white-space:pre-wrap;margin:6px 0;padding:8px 10px;background:rgba(255,255,255,.55);border-radius:10px}
+.filters button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:2px 14px;font:inherit;font-size:1rem;cursor:pointer}
+.filters button.on{background:var(--ink);color:#fff}
+.thumb{width:64px;height:64px;border-radius:10px;background:#E4D5AC;display:grid;place-items:center;overflow:hidden;flex:none;font-weight:700;color:var(--gold)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.prev{max-height:90px;max-width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px}
+.note{margin-top:8px;color:var(--dim)}.err{color:var(--red)}
+.login{max-width:420px;margin:60px auto;padding:0 16px}
+.wa{max-width:190px;padding:4px 10px;border-radius:99px;border:1px solid var(--gold);background:transparent;color:var(--gold)}
+pre{white-space:pre-wrap;font:.95rem/1.5 monospace;margin:0}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="panel">
+    <h2 class="gold">כניסה לניהול</h2>
+    <form id="loginForm" autocomplete="on">
+      <label for="user">שם משתמש (לשמירה בכרום)</label>
+      <input id="user" name="username" autocomplete="username" value="admin">
+      <label for="pw">סיסמה</label>
+      <input id="pw" name="password" type="password" autocomplete="current-password" required>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:14px"><input type="checkbox" id="rem"> זכור אותי במחשב הזה (30 יום)</label>
+      <div class="row"><button class="btn" type="submit">כניסה</button></div>
+    </form>
+    <div class="note" id="loginNote"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top"><b class="gold" id="biz">ניהול</b>
+    <div class="row" style="margin:0"><a href="index.html" target="_blank" rel="noopener">לאתר</a><button class="btn ghost" id="logout">יציאה</button></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main>
+
+  <section id="p_home">
+    <div class="kpis" id="kpis"></div>
+    <div class="panel"><h2 class="gold">הזמנות אחרונות</h2><div id="recent"></div></div>
+  </section>
+
+  <section id="p_orders" hidden>
+    <div class="row" style="margin:0 0 8px"><button class="btn" id="newO">+ הזמנה ידנית</button><input id="oq" class="grow" placeholder="חיפוש לפי שם, טלפון, מספר או מוצר"></div>
+    <div class="row filters" id="ofil" style="margin:0 0 12px"><button data-f="all" class="on">הכול</button><button data-f="חדשה">חדשות</button><button data-f="בוצעה">בוצעו</button><button data-f="בוטלה">בוטלו</button></div>
+    <div class="panel" id="oform" hidden>
+      <h2 id="oTitle">הזמנה ידנית</h2>
+      <div class="two">
+        <div><label for="o_name">שם הלקוח</label><input id="o_name"></div>
+        <div><label for="o_phone">טלפון</label><input id="o_phone" dir="ltr"></div>
+        <div><label for="o_email">מייל</label><input id="o_email" dir="ltr"></div>
+        <div><label for="o_status">סטטוס</label><select id="o_status"><option>חדשה</option><option>בוצעה</option><option>בוטלה</option></select></div>
+        <div><label for="o_delivered">תאריך מסירה ללקוח</label><input type="date" id="o_delivered"></div>
+        <div><label for="o_sold">מחיר שנמכר ללקוח (₪)</label><input type="number" id="o_sold" min="0" step="0.01" inputmode="decimal"></div>
+      </div>
+      <label for="o_items">מה הוזמן</label><textarea id="o_items" rows="3"></textarea>
+      <label for="o_notes">הערות</label><textarea id="o_notes" rows="2"></textarea>
+      <div class="row"><button class="btn" id="saveO">שמור</button><button class="btn ghost" id="cancelO">ביטול</button></div>
+      <div class="note" id="oNote"></div>
+    </div>
+    <div class="panel">
+      <h2 class="gold">ייצוא כל ההזמנות לאקסל</h2>
+      <div class="two"><div><label for="xy">שנה</label><select id="xy"></select></div>
+        <div><label for="xm">חודש</label><select id="xm"><option value="all">כל השנה</option></select></div></div>
+      <div class="row"><button class="btn" id="export">הורדה למחשב (CSV לאקסל)</button><button class="btn ghost" id="saveX">שמירה בדרייב</button></div>
+      <div class="note" id="xNote">כולל הזמנות מהאתר והזמנות ידניות, לפי תאריך ההזמנה.</div>
+    </div>
+    <div id="olist"></div>
+  </section>
+
+  <section id="p_customers" hidden>
+    <div class="row" style="margin:0 0 8px"><button class="btn" id="newC">+ הוספת לקוח</button><input id="cq" class="grow" placeholder="חיפוש לפי שם, טלפון או מייל"></div>
+    <div class="panel" id="cform" hidden>
+      <div class="two">
+        <div><label for="c_name">שם</label><input id="c_name"></div>
+        <div><label for="c_phone">טלפון</label><input id="c_phone" dir="ltr"></div>
+        <div><label for="c_email">מייל</label><input id="c_email" dir="ltr"></div>
+      </div>
+      <label for="c_notes">הערות על הלקוח</label><textarea id="c_notes" rows="2"></textarea>
+      <div class="row"><button class="btn" id="saveC">שמור</button><button class="btn ghost" id="cancelC">ביטול</button></div>
+      <div class="note" id="cNote"></div>
+    </div>
+    <div class="panel" id="clist"></div>
+  </section>
+
+  <section id="p_products" hidden>
+    <div class="panel">
+      <h2 id="pTitle" class="gold">הוספת מוצר</h2>
+      <div class="two">
+        <div><label for="p_name">שם המוצר *</label><input id="p_name"></div>
+        <div><label for="p_price">מחיר (₪)</label><input type="number" id="p_price" min="0" step="0.01" inputmode="decimal"><small class="meta">ריק = "מחיר בתיאום"</small></div>
+      </div>
+      <label for="p_desc">תיאור קצר</label><textarea id="p_desc" rows="2"></textarea>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="p_sold"> אזל מהמלאי</label>
+      <label for="p_file">תמונה</label><input type="file" id="p_file" accept="image/*">
+      <img id="p_prev" class="prev" alt="" hidden>
+      <div class="row"><button class="btn" id="saveP">שמור מוצר</button><button class="btn ghost" id="cancelP" hidden>ביטול עריכה</button></div>
+      <div class="note" id="pNote"></div>
+    </div>
+    <div class="panel"><h2 class="gold">המוצרים באתר</h2><div id="plist"></div></div>
+  </section>
+
+  <section id="p_about" hidden>
+    <div class="panel">
+      <h2 class="gold">טקסט האודות</h2>
+      <textarea id="a_text" rows="6" placeholder="על הסופר, ההסמכה, שיטת העבודה..."></textarea>
+      <div class="row"><button class="btn" id="saveA">שמור טקסט</button></div>
+      <div class="note" id="aNote"></div>
+    </div>
+    <div class="panel">
+      <h2 class="gold">תעודות, המלצות וקבצים</h2>
+      <div class="two">
+        <div><label for="d_title">כותרת (למשל: הסמכה, המלצת הרב...)</label><input id="d_title"></div>
+        <div><label for="d_file">קובץ: תמונה או PDF (עד כ-4MB)</label><input type="file" id="d_file" accept="image/*,application/pdf"></div>
+      </div>
+      <div class="row"><button class="btn" id="addD">הוספה</button></div>
+      <div class="note" id="dNote"></div>
+      <div id="dlist" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section id="p_settings" hidden>
+    <div class="panel">
+      <h2 class="gold">פרטי העסק ויצירת קשר</h2>
+      <small class="meta">כל שדה שמולא יופיע באתר. שדה ריק לא יוצג.</small>
+      <div class="two" id="setFields"></div>
+      <label for="s_logo">לוגו (גם סמל הכרטיסייה)</label><input type="file" id="s_logo" accept="image/*">
+      <img id="logoPrev" class="prev" alt="" hidden>
+      <label for="s_banner">באנר (תמונה רחבה בראש האתר, לא חובה)</label><input type="file" id="s_banner" accept="image/*">
+      <img id="bannerPrev" class="prev" alt="" hidden>
+      <div class="row"><button class="btn" id="saveS">שמור</button><button class="btn ghost" id="rmLogo" hidden>הסר לוגו</button><button class="btn ghost" id="rmBanner" hidden>הסר באנר</button></div>
+      <div class="note" id="sNote"></div>
+    </div>
+    <div class="panel">
+      <h2 class="gold">אבטחה</h2>
+      <div class="row" style="margin-top:0"><button class="btn ghost" id="revoke">ניתוק כל המכשירים</button><button class="btn ghost" id="showLog">הצגת יומן פעולות</button></div>
+      <div class="note">גיבוי שבועי לדרייב: מפעילים פעם אחת את הפונקציה setupBackup בעורך הסקריפט. מתגי חירום: disableAdminPanel, emergencyLockAll.</div>
+      <div class="note" id="secNote"></div>
+      <div id="logBox" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script>
+/* הכתובת נמצאת בקובץ config.js, מעדכנים אותה שם בלבד */
+const SCRIPT_URL = window.SHOP_SCRIPT_URL || "";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "₪" + Math.round(Number(n) * 100) / 100;
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const dfmt = s => s ? s.split("-").reverse().join("/") : "";
+const KEYS = ["businessName","tagline","phone","whatsapp","email","address","hours"];
+const LBL = {businessName:"שם העסק",tagline:"משפט קצר מתחת לשם",phone:"טלפון",whatsapp:"וואטסאפ",email:"מייל ליצירת קשר",address:"כתובת",hours:"שעות פעילות"};
+const TABS = [["home","סקירה"],["orders","הזמנות"],["customers","לקוחות"],["products","מוצרים"],["about","אודות"],["settings","הגדרות"]];
+let token = "", D = { orders: [], products: [], customers: [], settings: {}, docs: [] };
+let tab = "home", ofilter = "all", editO = "", editC = "", editP = "", editPImg = "", newLogo = null, newBanner = null, rmLogo = false, rmBanner = false;
+try { token = localStorage.getItem("shop_tok") || sessionStorage.getItem("shop_tok") || ""; } catch (e) {}
+
+async function api(p){ return (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ ...p, token }) })).json(); }
+function errText(r){
+  const m = { locked: "יותר מדי ניסיונות. הכניסה נעולה לעוד " + r.minutes + " דקות.", auth: "סיסמה שגויה.", session: "ההתחברות פגה, היכנסו שוב.",
+    admin_disabled: "דף הניהול הושבת מתוך הסקריפט.", disabled: "המערכת מושבתת מתוך הסקריפט.", big: "הקובץ גדול מדי (עד כ-4MB).",
+    unknown: "הסקריפט בגוגל בגרסה ישנה. הדביקו את הקוד החדש ופרסמו גרסה חדשה.", invalid: "הפרטים לא תקינים." };
+  return m[r.error] || "הפעולה נכשלה, נסו שוב.";
+}
+function endSession(){ try { localStorage.removeItem("shop_tok"); sessionStorage.removeItem("shop_tok"); } catch (e) {} token = ""; location.reload(); }
+async function call(p){ const r = await api(p); if (r.error === "session") { endSession(); throw r; } if (r.error) throw r; return r; }
+function note(id, t, bad){ const e = $(id); e.textContent = t; e.className = "note" + (bad ? " err" : ""); }
+const b64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f); });
+function shrink(file, max, type){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => { const k = Math.min(1, max / img.width), c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL(type, .85).split(",")[1]); };
+    img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+async function uploadFile(f, kind){
+  let mime, data;
+  if (f.type === "application/pdf") { if (f.size > 4200000) throw { error: "big" }; mime = f.type; data = await b64(f); }
+  else if (kind === "logo") { mime = "image/png"; data = await shrink(f, 400, mime); }
+  else { mime = "image/jpeg"; data = await shrink(f, kind === "banner" ? 1600 : 1400, mime); }
+  return call({ action: "upload", mime, data, kind });
+}
+
+/* ---------- כניסה ---------- */
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!SCRIPT_URL) return note("loginNote", "עדיין לא הוגדר SCRIPT_URL בקובץ config.js.", true);
+  note("loginNote", "בודק...");
+  let r;
+  try { r = await (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "login", password: $("pw").value, remember: $("rem").checked }) })).json(); }
+  catch (x) { return note("loginNote", "התשובה מהסקריפט לא תקינה. בדקו את הכתובת בקובץ config.js (מסתיימת ב-/exec).", true); }
+  if (r.error) return note("loginNote", errText(r), true);
+  token = r.token;
+  try { ($("rem").checked ? localStorage : sessionStorage).setItem("shop_tok", token); } catch (x) {}
+  try { await load(); start(); } catch (x) { note("loginNote", errText(x || {}), true); }
+};
+async function load(){ D = { ...D, ...(await call({ action: "all" })) }; }
+function start(){ $("login").hidden = true; $("app").hidden = false; $("biz").textContent = D.settings.businessName || "ניהול"; go(tab); }
+$("logout").onclick = endSession;
+
+(async function boot(){
+  $("tabs").innerHTML = TABS.map(t => `<button data-t="${t[0]}">${t[1]}</button>`).join("");
+  $("setFields").innerHTML = KEYS.map(k => `<div><label for="s_${k}">${LBL[k]}</label><input id="s_${k}"${["phone","whatsapp","email"].includes(k) ? ' dir="ltr"' : ""}></div>`).join("");
+  if (SCRIPT_URL && token) { try { await load(); start(); } catch (e) { /* נשארים במסך כניסה */ } }
+})();
+
+$("tabs").addEventListener("click", e => { const t = e.target.dataset.t; if (t) go(t); });
+function go(t){
+  tab = t;
+  TABS.forEach(x => $("p_" + x[0]).hidden = x[0] !== t);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  if (t === "orders") fillExport();
+  ({ home: rHome, orders: rOrders, customers: rCust, products: rProd, about: rAbout, settings: rSet })[t]();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- סקירה ---------- */
+function rHome(){
+  const O = D.orders, done = O.filter(o => o.status === "בוצעה"), sum = done.reduce((a, o) => a + (o.sold || 0), 0);
+  const ym = today().slice(0, 7), month = done.filter(o => (o.delivered || o.date).slice(0, 7) === ym).reduce((a, o) => a + (o.sold || 0), 0);
+  const k = [[O.filter(o => o.status === "חדשה").length, "הזמנות חדשות"], [done.length, "בוצעו"], [O.filter(o => o.status === "בוטלה").length, "בוטלו"],
+    [money(sum), "סה״כ מכירות"], [money(month), "מכירות החודש"], [done.length ? money(sum / done.length) : "—", "ממוצע להזמנה"],
+    [D.products.length, "מוצרים באתר"], [customers().length, "לקוחות"]];
+  $("kpis").innerHTML = k.map(x => `<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+  $("recent").innerHTML = O.slice(0, 5).map(o => `<div class="item"><div class="head"><b>#${o.number} ${esc(o.name || "ללא שם")}</b><span class="badge s-${esc(o.status)}">${esc(o.status)}</span></div>
+    <div class="meta">${esc(o.date)} · ${esc(o.source)}${o.sold !== null ? " · נמכר ב-" + money(o.sold) : ""}</div></div>`).join("") || '<p class="meta">אין הזמנות עדיין.</p>';
+}
+
+/* ---------- הזמנות ---------- */
+const waPhone = p => { let d = String(p || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("0")) d = "972" + d.slice(1); return d; };
+function rOrders(){
+  const q = $("oq").value.trim().toLowerCase();
+  const list = D.orders.filter(o => (ofilter === "all" || o.status === ofilter) && (!q || ("#" + o.number + " " + o.name + " " + o.phone + " " + o.items).toLowerCase().includes(q)));
+  $("olist").innerHTML = list.map(o => `<div class="panel">
+    <div class="head"><div><b>#${o.number} ${esc(o.name || "ללא שם")}</b> <span class="meta">${esc(o.source)}</span></div><span class="badge s-${esc(o.status)}">${esc(o.status)}</span></div>
+    <div class="meta">${esc(o.date)}${o.phone ? ` · <a href="tel:${esc(o.phone)}" dir="ltr">${esc(o.phone)}</a>` : ""}${o.email ? " · " + esc(o.email) : ""}</div>
+    <div class="items">${esc(o.items)}</div>${o.notes ? `<div class="meta">הערות: ${esc(o.notes)}</div>` : ""}
+    <div class="meta">${o.total ? "סכום באתר: " + money(o.total) + " · " : ""}${o.sold !== null ? "נמכר ב-" + money(o.sold) : "מחיר מכירה: לא הוזן"}${o.delivered ? " · נמסר ב-" + dfmt(o.delivered) : ""}</div>
+    <div class="row">
+      <button class="btn ghost" data-a="edit" data-id="${esc(o.id)}">עריכה</button>
+      ${o.status === "חדשה" ? `<button class="btn" data-a="done" data-id="${esc(o.id)}">סמן כבוצעה</button>` : ""}
+      ${o.status !== "בוטלה" ? `<button class="btn ghost" data-a="cancel" data-id="${esc(o.id)}">ביטול הזמנה</button>` : ""}
+      <select class="wa" data-a="wa" data-id="${esc(o.id)}" aria-label="שליחה בוואטסאפ"><option value="">וואטסאפ...</option><option value="got">ההזמנה התקבלה</option><option value="ready">ההזמנה מוכנה</option><option value="free">הודעה חופשית</option></select>
+      <button class="btn ghost" data-a="print" data-id="${esc(o.id)}">הדפסה</button>
+      <button class="btn del" data-a="del" data-id="${esc(o.id)}">מחיקה</button>
+    </div></div>`).join("") || '<p class="meta">אין הזמנות להצגה.</p>';
+}
+$("oq").addEventListener("input", rOrders);
+$("ofil").addEventListener("click", e => { const f = e.target.dataset.f; if (!f) return; ofilter = f; document.querySelectorAll("#ofil button").forEach(b => b.classList.toggle("on", b.dataset.f === f)); rOrders(); });
+function openO(o){
+  editO = o ? o.id : ""; $("oTitle").textContent = o ? "עריכת הזמנה" : "הזמנה ידנית";
+  $("o_name").value = o ? o.name : ""; $("o_phone").value = o ? o.phone : ""; $("o_email").value = o ? o.email : "";
+  $("o_status").value = o ? o.status : "חדשה"; $("o_delivered").value = o ? o.delivered : ""; $("o_sold").value = o && o.sold !== null ? o.sold : "";
+  $("o_items").value = o ? o.items : ""; $("o_notes").value = o ? o.notes : ""; note("oNote", ""); $("oform").hidden = false; $("oform").scrollIntoView();
+}
+$("newO").onclick = () => openO(null);
+$("cancelO").onclick = () => { $("oform").hidden = true; };
+const oPayload = (o, over) => ({ id: o.id, name: o.name, phone: o.phone, email: o.email, items: o.items, notes: o.notes, status: o.status, delivered: o.delivered, sold: o.sold === null ? "" : o.sold, ...over });
+$("olist").addEventListener("click", async e => {
+  const a = e.target.dataset.a, id = e.target.dataset.id; if (!a || a === "wa") return;
+  const o = D.orders.find(x => x.id === id);
+  try {
+    if (a === "edit") openO(o);
+    if (a === "done") { openO(o); $("o_status").value = "בוצעה"; if (!$("o_delivered").value) $("o_delivered").value = today(); $("o_sold").focus(); }
+    if (a === "cancel" && confirm("לסמן את ההזמנה כמבוטלת?")) { D.orders = (await call({ action: "orderSave", order: oPayload(o, { status: "בוטלה" }) })).orders; rOrders(); }
+    if (a === "del" && confirm("למחוק את ההזמנה לצמיתות? אם רק בוטלה, עדיף ללחוץ על ביטול הזמנה.")) { D.orders = (await call({ action: "orderDelete", id })).orders; rOrders(); }
+    if (a === "print") printO(o);
+  } catch (x) { alert(errText(x || {})); }
+});
+$("olist").addEventListener("change", e => {
+  if (e.target.dataset.a !== "wa" || !e.target.value) return;
+  const o = D.orders.find(x => x.id === e.target.dataset.id), k = e.target.value, biz = D.settings.businessName || "";
+  e.target.value = "";
+  const ph = waPhone(o.phone); if (!ph) return alert("אין מספר טלפון בהזמנה.");
+  const msg = { got: `שלום ${o.name}, קיבלנו את הזמנה מספר ${o.number} מ${biz}. נחזור אליך בקרוב לתיאום. תודה!`,
+    ready: `שלום ${o.name}, הזמנה מספר ${o.number} מוכנה. נשמח לתאם מסירה.`, free: "" }[k];
+  window.open("https://wa.me/" + ph + (msg ? "?text=" + encodeURIComponent(msg) : ""), "_blank", "noopener");
+});
+$("saveO").onclick = async () => {
+  if (!$("o_name").value.trim() && !$("o_items").value.trim()) return note("oNote", "נא למלא שם או מה הוזמן.", true);
+  $("saveO").disabled = true; note("oNote", "שומר...");
+  try {
+    D.orders = (await call({ action: "orderSave", order: { id: editO, name: $("o_name").value.trim(), phone: $("o_phone").value.trim(), email: $("o_email").value.trim(),
+      items: $("o_items").value.trim(), notes: $("o_notes").value.trim(), status: $("o_status").value, delivered: $("o_delivered").value, sold: $("o_sold").value } })).orders;
+    rOrders(); $("oform").hidden = true;
+  } catch (x) { note("oNote", errText(x || {}), true); }
+  $("saveO").disabled = false;
+};
+function printO(o){
+  const w = window.open("", "_blank"); if (!w) return alert("הדפדפן חסם את החלון. אפשרו חלונות קופצים לאתר.");
+  w.document.write(`<!DOCTYPE html><html dir="rtl" lang="he"><head><meta charset="utf-8"><title>הזמנה ${o.number}</title><style>body{font:18px Georgia,serif;padding:30px;max-width:700px;margin:auto}h1{margin:0}pre{white-space:pre-wrap;font:inherit;border:1px solid #999;padding:10px}</style></head><body>
+    <h1>${esc(D.settings.businessName || "")}</h1><p>הזמנה מספר ${o.number} · ${esc(o.date)}</p>
+    <p><b>${esc(o.name)}</b><br>${esc(o.phone)}<br>${esc(o.email)}</p><pre>${esc(o.items)}</pre>
+    ${o.notes ? "<p>הערות: " + esc(o.notes) + "</p>" : ""}<p>${o.sold !== null ? "סכום: " + money(o.sold) : o.total ? "סכום לפי האתר: " + money(o.total) : ""}</p></body></html>`);
+  w.document.close(); w.focus(); w.print();
+}
+/* ייצוא CSV לאקסל: כל ההזמנות (אתר וידני), לפי שנה וחודש */
+function fillExport(){
+  const ys = [...new Set(D.orders.map(o => o.date.slice(0, 4)).concat(today().slice(0, 4)))].sort().reverse();
+  $("xy").innerHTML = '<option value="all">כל השנים</option>' + ys.map(y => `<option>${y}</option>`).join("");
+  $("xm").innerHTML = '<option value="all">כל השנה</option>' + Array.from({ length: 12 }, (_, i) => `<option value="${String(i + 1).padStart(2, "0")}">${i + 1}</option>`).join("");
+}
+function buildExport() {
+  const y = $("xy").value, m = $("xm").value;
+  const list = D.orders.filter(o => (y === "all" || o.date.slice(0, 4) === y) && (m === "all" || o.date.slice(5, 7) === m)).slice().reverse();
+  const cell = (v, phone) => { v = String(v ?? ""); if (phone && /^\+?[\d\s\-()]+$/.test(v)) return `"=""${v}"""`; if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const head = ["מספר","תאריך","לקוח","טלפון","מייל","פריטים","סכום באתר","סטטוס","תאריך מסירה","מחיר מכירה","מקור","הערות"];
+  const rows = list.map(o => [o.number, o.date, o.name, o.phone, o.email, o.items, o.total ?? "", o.status, o.delivered, o.sold ?? "", o.source, o.notes]);
+  const csv = "\ufeff" + [head.map(h => cell(h)).join(",")].concat(rows.map(r => r.map((v, i) => cell(v, i === 3)).join(","))).join("\r\n");
+  return { csv, count: list.length, name: "הזמנות" + (y !== "all" ? "-" + y : "") + (m !== "all" ? "-" + m : "") };
+}
+$("export").onclick = () => {
+  const x = buildExport(), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([x.csv], { type: "text/csv;charset=utf-8" })); a.download = x.name + ".csv"; a.click();
+  note("xNote", x.count + " הזמנות יוצאו לתיקיית ההורדות במחשב.");
+};
+$("saveX").onclick = async () => {
+  const x = buildExport(); note("xNote", "שומר בדרייב...");
+  try { await call({ action: "exportSave", csv: x.csv, name: x.name }); note("xNote", x.count + " הזמנות נשמרו בדרייב, בתיקייה yehuda/דוחות."); }
+  catch (e) { note("xNote", errText(e || {}), true); }
+};
+
+/* ---------- לקוחות ---------- */
+const digits = p => String(p || "").replace(/\D/g, "");
+function customers(){
+  const map = {}, key = (n, p) => digits(p) || "n:" + String(n || "").trim().toLowerCase();
+  D.customers.forEach(c => { map[key(c.name, c.phone)] = { ...c, manual: true, orders: 0, spent: 0, last: "" }; });
+  D.orders.forEach(o => {
+    if (!o.name && !o.phone) return;
+    const c = map[key(o.name, o.phone)] || (map[key(o.name, o.phone)] = { id: "", name: o.name, phone: o.phone, email: o.email, notes: "", manual: false, orders: 0, spent: 0, last: "" });
+    c.orders++; if (o.status === "בוצעה") c.spent += o.sold || 0; if (!c.last || o.date > c.last) c.last = o.date; if (!c.email) c.email = o.email;
+  });
+  return Object.values(map).sort((a, b) => b.spent - a.spent || b.orders - a.orders);
+}
+function rCust(){
+  const q = $("cq").value.trim().toLowerCase();
+  const list = customers().filter(c => !q || (c.name + " " + c.phone + " " + c.email).toLowerCase().includes(q)); window.__cl = list;
+  $("clist").innerHTML = list.map((c, i) => `<div class="item"><div class="head"><b>${esc(c.name || "ללא שם")}</b><span class="meta">${c.orders} הזמנות · ${money(c.spent)}</span></div>
+    <div class="meta">${c.phone ? `<a href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone)}</a>` : ""}${c.email ? " · " + esc(c.email) : ""}${c.last ? " · הזמנה אחרונה: " + esc(c.last.slice(0, 10)) : ""}</div>
+    ${c.notes ? `<div class="meta">${esc(c.notes)}</div>` : ""}
+    <div class="row"><button class="btn ghost" data-i="${i}" data-a="edit">${c.manual ? "עריכה" : "שמירה ברשימה"}</button>${c.manual ? `<button class="btn del" data-i="${i}" data-a="del">מחיקה</button>` : ""}</div></div>`).join("") || '<p class="meta">אין לקוחות להצגה.</p>';
+}
+$("cq").addEventListener("input", rCust);
+function openC(c){
+  editC = c && c.manual ? c.id : ""; $("c_name").value = c ? c.name : ""; $("c_phone").value = c ? c.phone : ""; $("c_email").value = c ? c.email : ""; $("c_notes").value = c ? c.notes : "";
+  note("cNote", ""); $("cform").hidden = false; $("cform").scrollIntoView();
+}
+$("newC").onclick = () => openC(null);
+$("cancelC").onclick = () => { $("cform").hidden = true; };
+$("clist").addEventListener("click", async e => {
+  const a = e.target.dataset.a; if (!a) return; const c = window.__cl[Number(e.target.dataset.i)];
+  if (a === "edit") openC(c);
+  if (a === "del" && confirm("למחוק את הלקוח מהרשימה? ההזמנות שלו לא יימחקו.")) { try { D.customers = (await call({ action: "customerDelete", id: c.id })).customers; rCust(); } catch (x) { alert(errText(x || {})); } }
+});
+$("saveC").onclick = async () => {
+  if (!$("c_name").value.trim() && !$("c_phone").value.trim()) return note("cNote", "נא למלא שם או טלפון.", true);
+  $("saveC").disabled = true; note("cNote", "שומר...");
+  try { D.customers = (await call({ action: "customerSave", customer: { id: editC, name: $("c_name").value.trim(), phone: $("c_phone").value.trim(), email: $("c_email").value.trim(), notes: $("c_notes").value.trim() } })).customers; rCust(); $("cform").hidden = true; }
+  catch (x) { note("cNote", errText(x || {}), true); }
+  $("saveC").disabled = false;
+};
+
+/* ---------- מוצרים ---------- */
+function rProd(){
+  $("plist").innerHTML = D.products.map(p => `<div class="item"><div class="row" style="margin:0;flex-wrap:nowrap">
+    <div class="thumb">${p.image ? `<img src="${esc(p.image)}" alt="">` : esc(p.name.charAt(0))}</div>
+    <div class="grow"><b>${esc(p.name)}</b><div class="meta">${p.price === null ? "מחיר בתיאום" : money(p.price)}${p.soldout ? " · אזל מהמלאי" : ""}</div></div></div>
+    <div class="row"><button class="btn ghost" data-a="sold" data-id="${esc(p.id)}">${p.soldout ? "החזר למלאי" : "סמן כאזל"}</button>
+    <button class="btn ghost" data-a="edit" data-id="${esc(p.id)}">עריכה</button><button class="btn del" data-a="del" data-id="${esc(p.id)}">מחיקה</button></div></div>`).join("") || '<p class="meta">אין מוצרים עדיין.</p>';
+}
+function resetP(){ editP = ""; editPImg = ""; ["p_name","p_price","p_desc","p_file"].forEach(i => $(i).value = ""); $("p_sold").checked = false; $("p_prev").hidden = true; $("pTitle").textContent = "הוספת מוצר"; $("cancelP").hidden = true; }
+$("cancelP").onclick = () => { resetP(); note("pNote", ""); };
+$("p_file").onchange = () => { const f = $("p_file").files[0]; if (f) { $("p_prev").src = URL.createObjectURL(f); $("p_prev").hidden = false; } };
+$("plist").addEventListener("click", async e => {
+  const a = e.target.dataset.a, id = e.target.dataset.id; if (!a) return; const p = D.products.find(x => x.id === id);
+  try {
+    if (a === "edit") { editP = p.id; editPImg = p.image; $("p_name").value = p.name; $("p_price").value = p.price === null ? "" : p.price; $("p_desc").value = p.description; $("p_sold").checked = p.soldout; $("p_file").value = "";
+      $("pTitle").textContent = "עריכת מוצר"; $("cancelP").hidden = false; if (p.image) { $("p_prev").src = p.image; $("p_prev").hidden = false; } else $("p_prev").hidden = true; $("pTitle").scrollIntoView(); }
+    if (a === "sold") { D.products = (await call({ action: "productSave", product: { ...p, price: p.price === null ? "" : p.price, soldout: !p.soldout } })).products; rProd(); }
+    if (a === "del" && confirm("למחוק את המוצר? הפעולה סופית.")) { D.products = (await call({ action: "productDelete", id })).products; rProd(); }
+  } catch (x) { note("pNote", errText(x || {}), true); }
+});
+$("saveP").onclick = async () => {
+  const name = $("p_name").value.trim(), price = $("p_price").value;
+  if (!name) return note("pNote", "נא למלא שם מוצר.", true);
+  if (price !== "" && Number(price) < 0) return note("pNote", "המחיר לא תקין.", true);
+  $("saveP").disabled = true; note("pNote", "שומר...");
+  try {
+    let image = editPImg; const f = $("p_file").files[0];
+    if (f) { note("pNote", "מעלה תמונה..."); image = (await uploadFile(f, "photo")).url; }
+    D.products = (await call({ action: "productSave", product: { id: editP, name, price, description: $("p_desc").value.trim(), image, soldout: $("p_sold").checked } })).products;
+    rProd(); resetP(); note("pNote", "נשמר. המוצר מופיע באתר.");
+  } catch (x) { note("pNote", errText(x || {}), true); }
+  $("saveP").disabled = false;
+};
+
+/* ---------- אודות ---------- */
+function rAbout(){
+  $("a_text").value = D.settings.about || "";
+  $("dlist").innerHTML = D.docs.map(d => `<div class="item"><div class="row" style="margin:0;flex-wrap:nowrap">
+    <div class="thumb">${d.type === "pdf" ? "PDF" : `<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(d.fileId)}&sz=w200" alt="">`}</div>
+    <div class="grow"><b>${esc(d.title || "ללא כותרת")}</b></div></div>
+    <div class="row"><button class="btn ghost" data-a="rename" data-id="${esc(d.id)}">שינוי כותרת</button><button class="btn del" data-a="del" data-id="${esc(d.id)}">מחיקה</button></div></div>`).join("") || '<p class="meta">עוד לא הועלו קבצים.</p>';
+}
+$("saveA").onclick = async () => {
+  $("saveA").disabled = true; note("aNote", "שומר...");
+  try { D.settings = (await call({ action: "saveSettings", settings: { about: $("a_text").value } })).settings; note("aNote", "נשמר. הטקסט מופיע באתר."); }
+  catch (x) { note("aNote", errText(x || {}), true); }
+  $("saveA").disabled = false;
+};
+$("addD").onclick = async () => {
+  const f = $("d_file").files[0]; if (!f) return note("dNote", "נא לבחור קובץ.", true);
+  $("addD").disabled = true; note("dNote", "מעלה...");
+  try {
+    const u = await uploadFile(f, "doc");
+    D.docs = (await call({ action: "docSave", doc: { title: $("d_title").value.trim(), type: f.type === "application/pdf" ? "pdf" : "image", fileId: u.id } })).docs;
+    $("d_title").value = ""; $("d_file").value = ""; rAbout(); note("dNote", "נוסף ומופיע באתר.");
+  } catch (x) { note("dNote", errText(x || {}), true); }
+  $("addD").disabled = false;
+};
+$("dlist").addEventListener("click", async e => {
+  const a = e.target.dataset.a, id = e.target.dataset.id; if (!a) return; const d = D.docs.find(x => x.id === id);
+  try {
+    if (a === "rename") { const t = prompt("כותרת חדשה", d.title); if (t === null) return; D.docs = (await call({ action: "docSave", doc: { ...d, title: t } })).docs; rAbout(); }
+    if (a === "del" && confirm("למחוק את הקובץ? הוא יעבור גם לפח בדרייב.")) { D.docs = (await call({ action: "docDelete", id })).docs; rAbout(); }
+  } catch (x) { note("dNote", errText(x || {}), true); }
+});
+
+/* ---------- הגדרות ---------- */
+function rSet(){
+  KEYS.forEach(k => $("s_" + k).value = D.settings[k] || "");
+  [["logo", "logoPrev", "rmLogo"], ["banner", "bannerPrev", "rmBanner"]].forEach(x => { const u = D.settings[x[0]];
+    $(x[1]).hidden = !u; $(x[2]).hidden = !u; if (u) $(x[1]).src = u; });
+  newLogo = newBanner = null; rmLogo = rmBanner = false;
+}
+$("s_logo").onchange = () => { const f = $("s_logo").files[0]; if (f) { newLogo = f; rmLogo = false; $("logoPrev").src = URL.createObjectURL(f); $("logoPrev").hidden = false; $("rmLogo").hidden = false; } };
+$("s_banner").onchange = () => { const f = $("s_banner").files[0]; if (f) { newBanner = f; rmBanner = false; $("bannerPrev").src = URL.createObjectURL(f); $("bannerPrev").hidden = false; $("rmBanner").hidden = false; } };
+$("rmLogo").onclick = () => { newLogo = null; rmLogo = true; $("s_logo").value = ""; $("logoPrev").hidden = true; $("rmLogo").hidden = true; };
+$("rmBanner").onclick = () => { newBanner = null; rmBanner = true; $("s_banner").value = ""; $("bannerPrev").hidden = true; $("rmBanner").hidden = true; };
+$("saveS").onclick = async () => {
+  $("saveS").disabled = true; note("sNote", "שומר...");
+  try {
+    const s = {}; KEYS.forEach(k => s[k] = $("s_" + k).value.trim());
+    if (newLogo) s.logo = (await uploadFile(newLogo, "logo")).url; else if (rmLogo) s.logo = "";
+    if (newBanner) s.banner = (await uploadFile(newBanner, "banner")).url; else if (rmBanner) s.banner = "";
+    D.settings = (await call({ action: "saveSettings", settings: s })).settings; $("biz").textContent = D.settings.businessName || "ניהול";
+    newLogo = newBanner = null; rmLogo = rmBanner = false; note("sNote", "נשמר. השינוי מופיע באתר.");
+  } catch (x) { note("sNote", errText(x || {}), true); }
+  $("saveS").disabled = false;
+};
+$("revoke").onclick = async () => { if (!confirm("לנתק את כל המכשירים, כולל המכשיר הזה?")) return; try { await call({ action: "revoke" }); endSession(); } catch (x) { note("secNote", errText(x || {}), true); } };
+$("showLog").onclick = async () => {
+  try { const r = await call({ action: "logList" }); $("logBox").innerHTML = '<pre>' + (r.log.map(l => esc(l.time + "  " + l.event + "  " + l.details)).join("\n") || "היומן ריק.") + "</pre>"; }
+  catch (x) { note("secNote", errText(x || {}), true); }
+};
+</script>
+</body>
+</html>
